@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMORY // Crate Simulyator PRO & Leaderboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+:root{
+  --bg: #14161c;
+  --bg-deep: #0c0d11;
+  --panel: #1c1f28;
+  --line: #2c303c;
+  --stripe: #f2b705;
+  --stripe-dark: #1a1a1a;
+  --text: #e8e9ed;
+  --text-dim: #8a8f9c;
+  --ok: #4ade80;
+  --danger: #ef4444;
+
+  --c-standard: #7a8494;
+  --c-field: #4c8fd4;
+  --c-tactical: #7c5cf0;
+  --c-restricted: #e0479e;
+  --c-prime: #f2b705;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background: radial-gradient(ellipse at top, #1a1d26 0%, var(--bg-deep) 70%);
+  color: var(--text);
+  font-family:'Inter', sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding: 20px 10px 50px;
+}
+
+#login-screen {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(12, 13, 17, 0.9);
+  display: flex; justify-content: center; align-items: center; z-index: 1000;
+}
+.login-card {
+  background: var(--panel); padding: 30px; border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.6); text-align: center; width: 340px;
+  border: 1px solid var(--line); border-top: 4px solid var(--stripe);
+}
+.login-card h2 { font-family: 'Oswald'; margin-bottom: 8px; color: var(--stripe); font-size: 22px; text-transform: uppercase; }
+.login-card p { color: var(--text-dim); font-size: 12px; font-family: 'IBM Plex Mono'; margin-bottom: 20px; }
+.login-card input {
+  width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--line);
+  background: var(--bg-deep); color: var(--text); border-radius: 6px; font-size: 14px;
+  font-family: 'IBM Plex Mono'; outline: none; text-align: center;
+}
+.login-card button {
+  width: 100%; padding: 12px; background: var(--stripe); border: none;
+  color: #1a1a1a; font-size: 14px; font-family: 'Oswald'; font-weight: 600;
+  text-transform: uppercase; border-radius: 6px; cursor: pointer; transition: background 0.2s;
+}
+.login-card button:hover { background: #ffcb2b; }
+
+.disclaimer{
+  width:100%; max-width:1100px;
+  background: repeating-linear-gradient(135deg, var(--stripe) 0 14px, var(--stripe-dark) 14px 28px);
+  color:#1a1a1a; font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:10px;
+  letter-spacing:0.06em; text-align:center; padding:6px 10px; border-radius:6px; margin-bottom:16px;
+}
+.disclaimer span{ background:var(--bg-deep); color:var(--stripe); padding:2px 8px; border-radius:3px; }
+
+header{
+  width:100%; max-width:1100px; display:flex; justify-content:space-between; align-items:center;
+  padding: 14px 18px; background: var(--panel); border:1px solid var(--line);
+  border-left: 4px solid var(--stripe); border-radius: 6px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+}
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand-mark{
+  width:36px; height:36px; border-radius:4px; background: var(--stripe-dark);
+  border:1px solid var(--stripe); display:flex; align-items:center; justify-content:center;
+  font-family:'Oswald'; font-weight:700; color:var(--stripe); font-size:15px;
+}
+.brand-text .t1{ font-family:'Oswald'; font-weight:700; font-size:17px; text-transform:uppercase;}
+.brand-text .t2{ font-family:'IBM Plex Mono'; font-size:9px; color:var(--text-dim); text-transform:uppercase;}
+
+.user-profile-box { display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; }
+.user-profile-box input {
+  background: var(--bg-deep); border: 1px solid var(--line); color: var(--text);
+  padding: 6px 10px; border-radius: 4px; font-size: 12px; width: 120px;
+}
+.balance{ background: var(--bg-deep); border:1px solid var(--line); padding: 6px 12px; border-radius: 5px; text-align:right; }
+.balance .lbl{ font-size:8px; color:var(--text-dim); text-transform:uppercase; }
+.balance .val{ font-size:15px; font-weight:600; color: var(--stripe); }
+.balance .val::after{ content:" PTS"; font-size:10px; color:var(--text-dim); }
+
+.nav-tabs { width: 100%; max-width: 1100px; display: flex; gap: 8px; margin-bottom: 16px; }
+.nav-tab-btn {
+  flex: 1; padding: 10px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; color: var(--text-dim); font-family: 'Oswald'; font-size: 14px;
+  text-transform: uppercase; cursor: pointer; transition: 0.2s; text-align: center;
+}
+.nav-tab-btn.active { background: var(--stripe); color: #1a1a1a; border-color: var(--stripe); font-weight: 700; }
+
+.layout-wrapper { width: 100%; max-width: 1100px; display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+@media(max-width: 850px) { .layout-wrapper { grid-template-columns: 1fr; } }
+
+.legend-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; height: fit-content; }
+.legend-title { font-family: 'Oswald'; font-size: 13px; text-transform: uppercase; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.legend-title::before { content:''; width: 10px; height: 2px; background: var(--stripe); }
+
+.legend-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-family: 'IBM Plex Mono'; font-size: 11px; }
+.legend-item:last-child { border-bottom: none; }
+.legend-badge { display: flex; align-items: center; gap: 6px; font-weight: 600; text-transform: uppercase; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend-price { color: var(--text-dim); font-size: 10px; }
+
+.crates-selector { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.crate-tab { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 8px; text-align: center; cursor: pointer; transition: 0.2s; font-family: 'Oswald'; text-transform: uppercase; }
+.crate-tab:hover { border-color: var(--stripe); }
+.crate-tab.active { border-color: var(--stripe); background: rgba(242, 183, 5, 0.05); }
+.crate-tab .c-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.crate-tab .c-price { font-family: 'IBM Plex Mono'; font-size: 9px; color: var(--stripe); margin-top: 3px; }
+
+.main{ width:100%; }
+.section-label{ font-family:'Oswald'; text-transform:uppercase; font-size:12px; color:var(--text-dim); display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.section-label::before{ content:''; width:14px; height:2px; background:var(--stripe); }
+
+.reel-container{ position:relative; width:100%; height:140px; background: var(--panel); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-bottom: 10px; }
+.reel-container::before, .reel-container::after{ content:''; position:absolute; top:0; bottom:0; width:50px; z-index:5; pointer-events:none; }
+.reel-container::before{ left:0; background:linear-gradient(90deg, var(--panel), transparent); }
+.reel-container::after{ right:0; background:linear-gradient(270deg, var(--panel), transparent); }
+
+.needle{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:2px; height:100%; background:var(--stripe); z-index:10; }
+.needle::before, .needle::after{ content:''; position:absolute; left:50%; transform:translateX(-50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; }
+.needle::before{ top:0; border-top:8px solid var(--stripe); }
+.needle::after{ bottom:0; border-bottom:8px solid var(--stripe); }
+
+.reel-track{ display:flex; align-items:center; height:100%; position:absolute; left:0; }
+
+.slot{
+  width:120px; height:120px; margin:0 6px; background:var(--bg-deep); border-radius:6px;
+  border-top:4px solid var(--slot-color, var(--c-standard)); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:4px; flex-shrink:0; padding: 6px;
+}
+.slot .nm{ font-size:12px; color:var(--text); text-align:center; font-weight:700; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot .pv{ font-family:'IBM Plex Mono'; font-size:12px; font-weight:700; color:var(--stripe); }
+
+.controls{ display:flex; justify-content:space-between; align-items:center; margin: 14px 0 20px; flex-wrap:wrap; gap:12px; }
+.multi-group{ display:flex; gap:6px; background:var(--panel); padding:4px; border-radius:6px; border:1px solid var(--line); }
+.multi-btn{ font-family:'IBM Plex Mono'; font-weight:600; font-size:11px; background:transparent; border:none; color:var(--text-dim); padding: 8px 12px; border-radius:4px; cursor:pointer; }
+.multi-btn.active{ background:var(--stripe); color:#1a1a1a; }
+
+.action-buttons { display: flex; gap: 8px; flex: 1; justify-content: flex-end; }
+.open-btn{ font-family:'Oswald'; font-weight:600; font-size:14px; text-transform:uppercase; background: var(--stripe); color:#1a1a1a; border:none; padding: 12px 24px; border-radius:6px; cursor:pointer; flex: 1; max-width: 280px; }
+.open-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+.open-btn:not(:disabled):hover{ background:#ffcb2b; }
+
+.skip-btn{ font-family:'IBM Plex Mono'; font-weight:600; font-size:11px; background: var(--panel); color: var(--text-dim); border:1px solid var(--line); padding: 12px 16px; border-radius:6px; cursor:pointer; }
+.skip-btn:hover:not(:disabled){ color:var(--text); border-color:var(--stripe); }
+.skip-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+
+.odds-note{ font-family:'IBM Plex Mono'; font-size:10px; color:var(--text-dim); text-align:center; margin-bottom:16px; }
+.odds-note a{ color:var(--text-dim); text-decoration:underline; cursor:pointer; }
+
+.stats-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; font-family: 'IBM Plex Mono'; text-align: center; }
+.stat-box .s-lbl { font-size: 8px; color: var(--text-dim); text-transform: uppercase; }
+.stat-box .s-val { font-size: 13px; font-weight: 600; color: var(--stripe); margin-top: 3px; }
+
+.inventory{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:16px; }
+.inv-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap: wrap; gap: 8px; }
+.inv-actions{ display:flex; gap:6px; }
+.reset-btn, .sell-all-btn{ font-family:'IBM Plex Mono'; font-size:10px; padding:6px 10px; border-radius:4px; cursor:pointer; font-weight:600; }
+.reset-btn{ color:var(--text-dim); background:var(--bg-deep); border:1px solid var(--line); }
+.sell-all-btn{ color:#1a1a1a; background:var(--ok); border:none; }
+.inv-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(100px,1fr)); gap:8px; }
+.inv-empty{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--text-dim); padding:16px 0; text-align:center; }
+
+.inv-item{ background:var(--bg-deep); border-top:4px solid var(--slot-color, var(--c-standard)); border-radius:6px; padding:8px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.inv-item .nm{ font-size:11px; color:var(--text); font-weight:700; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-item .pv{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--stripe); font-weight:700; }
+.sell-btn{ margin-top:4px; width:100%; font-family:'IBM Plex Mono'; font-size:9.5px; font-weight:600; background:transparent; color:var(--ok); border:1px solid var(--ok); border-radius:4px; padding:4px 0; cursor:pointer; }
+.sell-btn:hover{ background:var(--ok); color:#0c0d11; }
+
+.tab-content { display: none; width: 100%; }
+.tab-content.active { display: block; }
+
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.shop-card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; border-top: 4px solid var(--stripe); }
+.shop-card .nm { font-family: 'Oswald'; font-size: 14px; font-weight: 600; text-transform: uppercase; margin-top: 4px; }
+.shop-card .desc { font-family: 'IBM Plex Mono'; font-size: 10px; color: var(--text-dim); line-height: 1.3; }
+.shop-card .price { font-family: 'IBM Plex Mono'; font-size: 13px; font-weight: 700; color: var(--stripe); margin: 4px 0; }
+.buy-shop-btn { width: 100%; font-family: 'Oswald'; font-size: 12px; font-weight: 600; text-transform: uppercase; background: var(--stripe); color: #1a1a1a; border: none; padding: 8px; border-radius: 4px; cursor: pointer; }
+.buy-shop-btn:hover { background: #ffcb2b; }
+.buy-shop-btn:disabled { background: var(--line); color: var(--text-dim); cursor: not-allowed; }
+
+.leaderboard-container { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; font-family: 'IBM Plex Mono', monospace; }
+.lb-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.lb-table th, .lb-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); font-size: 12px; }
+.lb-table th { color: var(--text-dim); font-size: 10px; text-transform: uppercase; }
+.lb-table tr.top-1 { background: rgba(242, 183, 5, 0.08); font-weight: bold; color: var(--stripe); }
+
+.win-overlay{ position:fixed; inset:0; background:rgba(12,13,17,0.92); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .25s; z-index:100; padding: 15px; }
+.win-overlay.active{ opacity:1; pointer-events:all; }
+.win-card{ background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--stripe); border-radius:8px; padding:24px; text-align:center; width:100%; max-width:440px; }
+.win-card .tag{ font-family:'IBM Plex Mono'; font-size:10px; color:var(--text-dim); margin-bottom: 6px; }
+.win-items-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; max-height: 240px; overflow-y: auto; margin: 12px 0; padding: 4px; }
+.win-mini-item { background: var(--bg-deep); border-top: 3px solid var(--slot-color, var(--stripe)); border-radius: 6px; padding: 8px 4px; text-align: center; }
+.win-mini-item .nm { font-size: 10px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
+.win-mini-item .pv { font-family: 'IBM Plex Mono'; font-size: 10px; color: var(--stripe); font-weight: 600; }
+.win-card .pv-total{ font-family:'IBM Plex Mono'; color:var(--stripe); font-weight:700; font-size:14px; margin-top:8px; }
+.win-card button{ margin-top:14px; width:100%; padding:10px; border:none; border-radius:5px; background:var(--stripe); color:#1a1a1a; font-family:'Oswald'; font-weight:600; text-transform:uppercase; cursor:pointer; font-size:13px; }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h2>Armory Sim PRO</h2>
+    <p>O'yinga kirish uchun ismingizni kiriting:</p>
+    <input type="text" id="modalPlayerName" placeholder="Ismingizni yozing..." maxlength="12" autocomplete="off">
+    <button id="modalStartBtn">O'yinni Boshlash</button>
+  </div>
+</div>
+
+<div class="disclaimer">⚠ SHUNCHAKI SIMULYATSIYA <span>REAL PUL ISHTIROK ETMAYDI</span></div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">A</div>
+    <div class="brand-text">
+      <div class="t1">Armory Sim PRO</div>
+      <div class="t2">Crate Simulation & Rank</div>
+    </div>
+  </div>
+  <div class="user-profile-box">
+    <div>
+      <div style="font-size: 8px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 2px;">O'yinchi Ismi</div>
+      <input type="text" id="playerName" value="Geymer" maxlength="12">
+    </div>
+    <div class="balance">
+      <div class="lbl">Balans</div>
+      <div class="val" id="balance">5000</div>
+    </div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="nav-tab-btn active" id="tabSimBtn">📦 Quti Ochish</button>
+  <button class="nav-tab-btn" id="tabShopBtn">🛒 Do'kon</button>
+  <button class="nav-tab-btn" id="tabRankBtn">🏆 Reyting (Rank)</button>
+</div>
+
+<!-- QUTI OCHISH BO'LIMI -->
+<div class="layout-wrapper tab-content active" id="simSection">
+  <div class="legend-panel">
+    <div class="legend-title">Darajalar va Narxlar</div>
+    <div class="legend-item"><div class="legend-badge"><div class="legend-dot" style="background: #7a8494;"></div><span>Standart</span></div><div class="legend-price">10 – 500 PTS</div></div>
+    <div class="legend-item"><div class="legend-badge"><div class="legend-dot" style="background: #4c8fd4;"></div><span>Field</span></div><div class="legend-price">100 – 2,000 PTS</div></div>
+    <div class="legend-item"><div class="legend-badge"><div class="legend-dot" style="background: #7c5cf0;"></div><span>Taktik</span></div><div class="legend-price">500 – 10,000 PTS</div></div>
+    <div class="legend-item"><div class="legend-badge"><div class="legend-dot" style="background: #e0479e;"></div><span>Cheklangan</span></div><div class="legend-price">2,000 – 40,000 PTS</div></div>
+    <div class="legend-item"><div class="legend-badge"><div class="legend-dot" style="background: #f2b705;"></div><span>Prime</span></div><div class="legend-price">10,000 – 150,000 PTS</div></div>
+  </div>
+
+  <div class="main">
+    <div class="crates-selector" id="crateSelectors">
+      <div class="crate-tab active" data-crate="0"><div class="c-name">📦 Oddiy Quti</div><div class="c-price">50 PTS</div></div>
+      <div class="crate-tab" data-crate="1"><div class="c-name">⚡ Geymer Quti</div><div class="c-price">150 PTS</div></div>
+      <div class="crate-tab" data-crate="2"><div class="c-name">👑 Super Quti</div><div class="c-price">400 PTS</div></div>
+      <div class="crate-tab" data-crate="3"><div class="c-name">🔥 Afsonaviy</div><div class="c-price">1,000 PTS</div></div>
+      <div class="crate-tab" data-crate="4"><div class="c-name">💎 Titan Quti</div><div class="c-price">2,500 PTS</div></div>
+    </div>
+
+    <div class="section-label" id="crateTitle">Ombor #01 — Oddiy Quti</div>
+
+    <div class="reel-container" id="reelWrap">
+      <div class="needle"></div>
+      <div class="reel-track" id="track"></div>
+    </div>
+
+    <div class="controls">
+      <div class="multi-group" id="multiGroup">
+        <button class="multi-btn active" data-n="1">×1</button>
+        <button class="multi-btn" data-n="2">×2</button>
+        <button class="multi-btn" data-n="3">×3</button>
+        <button class="multi-btn" data-n="4">×4</button>
+        <button class="multi-btn" data-n="5">×5</button>
+      </div>
+      <div class="action-buttons">
+        <button class="open-btn" id="openBtn">QUTINI OCHISH — 50</button>
+        <button class="skip-btn" id="skipBtn" disabled>SKIP</button>
+      </div>
+    </div>
+    <div class="odds-note">Quti ochish simulyatsiyasi — <a id="resetBalanceLink">balansni tiklash</a></div>
+
+    <div class="stats-panel">
+      <div class="stat-box"><div class="s-lbl">Ochilgan qutilar</div><div class="s-val" id="statOpened">0</div></div>
+      <div class="stat-box"><div class="s-lbl">Sarflangan PTS</div><div class="s-val" id="statSpent">0</div></div>
+      <div class="stat-box"><div class="s-lbl">Eng qimmat buyum</div><div class="s-val" id="statBest">0 PTS</div></div>
+    </div>
+
+    <div class="inventory">
+      <div class="inv-head">
+        <div class="section-label" style="margin:0;">Yig'ilgan buyumlar</div>
+        <div class="inv-actions">
+          <button class="sell-all-btn" id="sellAllBtn">Barchasini sotish</button>
+          <button class="reset-btn" id="clearInv">Tozalash</button>
+        </div>
+      </div>
+      <div class="inv-grid" id="invGrid">
+        <div class="inv-empty">Hali hech narsa yo'q — birinchi qutingizni oching.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DO'KON BO'LIMI -->
+<div class="tab-content" id="shopSection">
+  <div class="section-label">Maxsus Do'kon — Har bir narsa faqat 1 marta sotib olinadi</div>
+  <div class="shop-grid" id="shopGrid"></div>
+</div>
+
+<!-- REYTING BO'LIMI -->
+<div class="tab-content" id="rankSection">
+  <div class="section-label">🏆 Do'stlar va O'yinchilar Reytingi</div>
+  <div class="leaderboard-container">
+    <p style="font-size: 11px; color: var(--text-dim); margin-bottom: 12px;">
+      Bu yerda eng ko'p PTS yig'gan o'yinchilar joylashgan. Ismingizni yuqoriga chiqarish uchun qutilar oching va buyumlar soting!
+    </p>
+    <table class="lb-table">
+      <thead>
+        <tr><th style="width: 50px;">O'rin</th><th>O'yinchi Ismi</th><th style="text-align: right;">Balans (PTS)</th></tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="win-overlay" id="winOverlay">
+  <div class="win-card" id="winCard">
+    <div class="tag">TABRIKLAYMIZ! TUSHGAN BUYUMLAR:</div>
+    <div class="win-items-grid" id="winItemsGrid"></div>
+    <div class="pv-total" id="winPvTotal">—</div>
+    <button id="winClose">Davom etish</button>
+  </div>
+</div>
+
+<script>
+const CRATES = [
+  {
+    name: "Oddiy Quti", cost: 50,
+    items: [
+      {name:"Energetik ichimlik", glyph:"drink", value:15, tier:"standard", weight:50},
+      {name:"Quloqchin", glyph:"headphone", value:40, tier:"standard", weight:30},
+      {name:"Krossovka", glyph:"shoe", value:90, tier:"field", weight:15},
+      {name:"Qo'l soati", glyph:"watch", value:200, tier:"tactical", weight:4},
+      {name:"Smartfon", glyph:"phone", value:800, tier:"restricted", weight:1},
+    ]
+  },
+  {
+    name: "Geymer Quti", cost: 150,
+    items: [
+      {name:"Kovrik", glyph:"pad", value:50, tier:"standard", weight:45},
+      {name:"Geymer Naushnik", glyph:"headphone", value:150, tier:"field", weight:30},
+      {name:"Mexanik Klaviatura", glyph:"keyboard", value:400, tier:"tactical", weight:18},
+      {name:"Gaming Mishka", glyph:"mouse", value:950, tier:"restricted", weight:6},
+      {name:"VR Ko'zoynak", glyph:"vr", value:3500, tier:"prime", weight:1},
+    ]
+  },
+  {
+    name: "Super Quti", cost: 400,
+    items: [
+      {name:"Sport sumkasi", glyph:"bag", value:120, tier:"standard", weight:40},
+      {name:"Planshet", glyph:"tablet", value:450, tier:"field", weight:32},
+      {name:"Elektron Skuter", glyph:"scooter", value:1500, tier:"tactical", weight:20},
+      {name:"Kvadrokopter", glyph:"drone", value:5500, tier:"restricted", weight:7},
+      {name:"Gaming Kompyuter", glyph:"pc", value:18000, tier:"prime", weight:1},
+    ]
+  },
+  {
+    name: "Afsonaviy Quti", cost: 1000,
+    items: [
+      {name:"Smart soat Pro", glyph:"watch", value:500, tier:"standard", weight:35},
+      {name:"Flagman Smartfon", glyph:"phone", value:2200, tier:"field", weight:35},
+      {name:"Noutbuk Pro", glyph:"laptop", value:8500, tier:"tactical", weight:22},
+      {name:"Sport Avtomobil", glyph:"car", value:32000, tier:"restricted", weight:7},
+      {name:"Superkar", glyph:"car", value:85000, tier:"prime", weight:1},
+    ]
+  },
+  {
+    name: "Titan Quti", cost: 2500,
+    items: [
+      {name:"Oltin Tangalar", glyph:"coin", value:1500, tier:"standard", weight:30},
+      {name:"Qimmatbaho Uzuk", glyph:"ring", value:4500, tier:"field", weight:35},
+      {name:"Kripto Hamyon", glyph:"crypto", value:12000, tier:"tactical", weight:23},
+      {name:"Oltin Quyma", glyph:"goldbar", value:45000, tier:"restricted", weight:10},
+      {name:"Shaxsiy Orol", glyph:"island", value:150000, tier:"prime", weight:2},
+    ]
+  }
+];
+
+const SHOP_ITEMS = [
+  {id: 's1', name: "500 Bonus PTS", desc: "Hisobingizga darhol 500 ball qo'shib beradi.", price: 400, type: 'balance', val: 500, glyph: 'coin', tier: 'standard'},
+  {id: 's2', name: "3,000 Bonus PTS", desc: "Hisobingizga darhol 3,000 ball qo'shib beradi.", price: 2200, type: 'balance', val: 3000, glyph: 'coin', tier: 'field'},
+  {id: 's3', name: "15,000 Mega PTS", desc: "Katta miqdordagi ballar to'plami.", price: 10000, type: 'balance', val: 15000, glyph: 'coin', tier: 'tactical'},
+  {id: 's4', name: "Maxsus Titan Quti", desc: "Omborga o'tirmasdan to'g'ridan-to'g'ri Titan sovg'asi.", price: 2300, type: 'item', item: {name:"Titan Sovg'asi", glyph:"goldbar", value: 35000, tier:"restricted"}, glyph: 'goldbar', tier: 'restricted'},
+  {id: 's5', name: "Shaxsiy Orol Litsenziyasi", desc: "Do'kondan eksklyuziv Prime darajadagi sovrin.", price: 100000, type: 'item', item: {name:"Eksklyuziv Orol", glyph:"island", value: 180000, tier:"prime"}, glyph: 'island', tier: 'prime'},
+  {id: 's6', name: "Sirli Bonus Paketi", desc: "Tasodifiy qiymatli qimmatbaho buyum beradi.", price: 5000, type: 'item', item: {name:"Sirli Artefakt", glyph:"crypto", value: 12000, tier:"tactical"}, glyph: 'crypto', tier: 'tactical'}
+];
+
+const TIER_COLOR = {standard:"#7a8494", field:"#4c8fd4", tactical:"#7c5cf0", restricted:"#e0479e", prime:"#f2b705"};
+const TIER_GRADIENT = {
+  standard:   ["#4b5361","#828d9c"],
+  field:      ["#1c4d80","#5aa0e0"],
+  tactical:   ["#3d2680","#8c5cf0"],
+  restricted:["#7a1758","#e0479e"],
+  prime:      ["#9a6e00","#ffd23d"]
+};
+
+const GLYPHS = {
+  drink: '<path d="M22 14 h20 v6 l-4 10 v16 h-12 v-16 l-4 -10 z" fill="none"/><line x1="22" y1="24" x2="42" y2="24"/>',
+  headphone: '<path d="M18 36 v-6 a14 14 0 0 1 28 0 v6"/><rect x="14" y="34" width="6" height="12" rx="3"/><rect x="44" y="34" width="6" height="12" rx="3"/>',
+  shoe: '<path d="M14 42 h34 c2 0 4 -2 2 -4 l-4 -12 c-2 -4 -6 -6 -10 -6 h-14 z"/><circle cx="22" cy="42" r="3"/><circle cx="38" cy="42" r="3"/>',
+  watch: '<rect x="24" y="20" width="16" height="24" rx="4"/><circle cx="32" cy="32" r="5"/><line x1="32" y1="14" x2="32" y2="20"/><line x1="32" y1="44" x2="32" y2="50"/>',
+  phone: '<rect x="20" y="14" width="24" height="36" rx="4"/><line x1="28" y1="46" x2="36" y2="46"/><circle cx="32" cy="18" r="1"/>',
+  laptop: '<rect x="16" y="18" width="32" height="22" rx="2"/><path d="M10 44 h44 l-4 -4 h-36 z"/>',
+  pad: '<rect x="14" y="20" width="36" height="24" rx="4"/><circle cx="32" cy="32" r="6"/>',
+  keyboard: '<rect x="12" y="20" width="40" height="24" rx="3"/><line x1="16" y1="26" x2="48" y2="26"/><line x1="16" y1="32" x2="48" y2="32"/><line x1="16" y1="38" x2="40" y2="38"/>',
+  mouse: '<path d="M32 16 c-6 0 -10 6 -10 14 v10 c0 8 4 14 10 14 c6 0 10 -6 10 -14 v-10 c0 -8 -4 -14 -10 -14 z"/><line x1="32" y1="16" x2="32" y2="28"/>',
+  vr: '<rect x="14" y="22" width="36" height="20" rx="6"/><circle cx="24" cy="32" r="5"/><circle cx="40" cy="32" r="5"/>',
+  bag: '<path d="M20 22 h24 v24 h-24 z"/><path d="M26 22 v-6 a6 6 0 0 1 12 0 v6"/>',
+  tablet: '<rect x="16" y="14" width="32" height="36" rx="3"/><circle cx="32" cy="47" r="1.5"/>',
+  scooter: '<circle cx="18" cy="44" r="5"/><circle cx="46" cy="44" r="5"/><path d="M18 39 h20 l6 -19 h-8"/><line x1="40" y1="20" x2="44" y2="44"/>',
+  drone: '<circle cx="20" cy="20" r="6"/><circle cx="44" cy="20" r="6"/><circle cx="20" cy="44" r="6"/><circle cx="44" cy="44" r="6"/><line x1="24" y1="24" x2="40" y2="40"/><line x1="40" y1="24" x2="24" y2="40"/>',
+  pc: '<rect x="14" y="14" width="16" height="30" rx="2"/><rect x="34" y="18" width="16" height="22" rx="2"/><line x1="42" y1="40" x2="42" y2="46"/><line x1="36" y1="46" x2="48" y2="46"/>',
+  car: '<path d="M14 36 l4 -10 h28 l4 10 v8 h-36 z"/><circle cx="20" cy="44" r="5"/><circle cx="44" cy="44" r="5"/>',
+  coin: '<circle cx="32" cy="32" r="14"/><text x="32" y="38" font-size="16" text-anchor="middle" fill="#0c0d11" font-weight="bold">$</text>',
+  ring: '<circle cx="32" cy="32" r="12" fill="none" stroke-width="5"/><circle cx="32" cy="18" r="4"/>',
+  crypto: '<rect x="18" y="18" width="28" height="28" rx="6"/><text x="32" y="37" font-size="16" text-anchor="middle" font-weight="bold">₿</text>',
+  goldbar: '<path d="M16 38 l8 -14 h16 l8 14 z"/><rect x="20" y="28" width="24" height="10"/>',
+  island: '<ellipse cx="32" cy="36" rx="16" ry="8"/><path d="M32 36 v-16"/><path d="M26 22 c4 -4 8 -4 12 0"/></svg>'
+};
+
+function buildIcon(glyphKey, tier, size){
+  size = size || 36;
+  const [c1,c2] = TIER_GRADIENT[tier] || TIER_GRADIENT.standard;
+  const id = 'g'+(iconIdSeq++);
+  const svgContent = GLYPHS[glyphKey] || GLYPHS.coin;
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="64" y2="64">
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+    </linearGradient></defs>
+    <rect width="64" height="64" rx="12" fill="url(#${id})"/>
+    <polygon points="0,18 64,0 64,12 0,30" fill="#ffffff" opacity="0.10"/>
+    <g stroke="#0c0d11" stroke-opacity="0.45" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none">${svgContent}</g>
+    <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.95">${svgContent}</g>
+  </svg>`;
+}
+let iconIdSeq = 0;
+const SLOT_W = 132;
+
+let balance = 5000;
+let playerName = "Geymer";
+let currentCrateIdx = 0;
+let multi = 1;
+let spinning = false;
+let inventory = [];
+let purchasedShopItems = [];
+
+let stats = { opened: 0, spent: 0, bestValue: 0 };
+let leaderboardData = [
+  {name: "Aziz_Pro", score: 45000},
+  {name: "Sardor", score: 28200},
+  {name: "Bekzod", score: 14500},
+  {name: "Jasur_UZ", score: 8900}
+];
+
+let actx;
+let activeTimeout = null;
+let currentWinningItems = [];
+let tickInterval = null;
+
+function getCtx(){
+  if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state === 'suspended') actx.resume();
+  return actx;
+}
+
+function playSell(){
+  if(!actx) return;
+  const c = actx;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(400, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(800, c.currentTime + 0.15);
+  g.gain.setValueAtTime(0.15, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.18);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + 0.2);
+}
+
+function playBuy(){
+  const c = getCtx();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(523.25, c.currentTime);
+  o.frequency.setValueAtTime(659.25, c.currentTime + 0.08);
+  o.frequency.setValueAtTime(783.99, c.currentTime + 0.16);
+  g.gain.setValueAtTime(0.15, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.3);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + 0.32);
+}
+
+function playTick(){
+  if(!actx) return;
+  const c = actx;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(800, c.currentTime);
+  g.gain.setValueAtTime(0.05, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.03);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + 0.04);
+}
+
+function playOpen(){
+  const c = getCtx();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(190, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(55, c.currentTime + 0.32);
+  g.gain.setValueAtTime(0.28, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.38);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + 0.4);
+}
+
+function playWin(tier){
+  const c = getCtx();
+  const chords = {
+    standard: [440, 554],
+    field: [523, 659, 784],
+    tactical: [587, 740, 880, 1046],
+    restricted:[659, 830, 988, 1318],
+    prime: [784, 988, 1175, 1568, 1976]
+  };
+  const freqs = chords[tier] || chords.standard;
+  freqs.forEach((f,i)=>{
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'triangle';
+    o.frequency.value = f;
+    const t0 = c.currentTime + i*0.09;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.18, t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+0.4);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0+0.42);
+  });
+}
+
+function weightedPick(){
+  const items = CRATES[currentCrateIdx].items;
+  const total = items.reduce((s,i)=>s+i.weight,0);
+  let r = Math.random()*total;
+  for(const it of items){ r -= it.weight; if(r<=0) return it; }
+  return items[0];
+}
+
+function money(n){ return n.toLocaleString('en-US'); }
+
+function updateUI(){
+  document.getElementById('balance').innerText = money(balance);
+  document.getElementById('statOpened').innerText = stats.opened;
+  document.getElementById('statSpent').innerText = money(stats.spent);
+  document.getElementById('statBest').innerText = money(stats.bestValue) + " PTS";
+  
+  const cost = CRATES[currentCrateIdx].cost * multi;
+  document.getElementById('openBtn').innerText = `QUTINI OCHISH — ${money(cost)}`;
+  
+  renderInventory();
+  renderShop();
+  renderLeaderboard();
+}
+
+function renderInventory(){
+  const grid = document.getElementById('invGrid');
+  if(inventory.length === 0){
+    grid.innerHTML = `<div class="inv-empty">Hali hech narsa yo'q — birinchi qutingizni oching.</div>`;
+    return;
+  }
+  grid.innerHTML = inventory.map((item, idx) => `
+    <div class="inv-item" style="--slot-color:${TIER_COLOR[item.tier]}">
+      <div class="icn">${buildIcon(item.glyph, item.tier, 36)}</div>
+      <div class="nm" title="${item.name}">${item.name}</div>
+      <div class="pv">${money(item.value)} PTS</div>
+      <button class="sell-btn" onclick="sellItem(${idx})">Sotish</button>
+    </div>
+  `).join('');
+}
+
+function renderShop(){
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = SHOP_ITEMS.map(item => {
+    const isPurchased = purchasedShopItems.includes(item.id);
+    return `
+      <div class="shop-card">
+        <div class="icn">${buildIcon(item.glyph, item.tier, 42)}</div>
+        <div class="nm">${item.name}</div>
+        <div class="desc">${item.desc}</div>
+        <div class="price">${money(item.price)} PTS</div>
+        <button class="buy-shop-btn" ${isPurchased || balance < item.price ? 'disabled' : ''} onclick="buyShopItem('${item.id}')">
+          ${isPurchased ? 'Sotib olingan' : 'Sotib olish'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLeaderboard(){
+  let currentTotalVal = balance + inventory.reduce((sum, i) => sum + i.value, 0);
+  
+  let lbList = [...leaderboardData];
+  let existingIndex = lbList.findIndex(p => p.name === playerName);
+  if(existingIndex >= 0){
+    lbList[existingIndex].score = currentTotalVal;
+  } else {
+    lbList.push({name: playerName, score: currentTotalVal});
+  }
+  
+  lbList.sort((a,b) => b.score - a.score);
+
+  const tbody = document.getElementById('leaderboardBody');
+  tbody.innerHTML = lbList.map((p, index) => `
+    <tr class="${index === 0 ? 'top-1' : ''}">
+      <td>#${index + 1}</td>
+      <td>${p.name} ${p.name === playerName ? '(Siz)' : ''}</td>
+      <td style="text-align: right; color: var(--stripe);">${money(p.score)}</td>
+    </tr>
+  `).join('');
+}
+
+window.sellItem = function(idx){
+  const item = inventory[idx];
+  balance += item.value;
+  inventory.splice(idx, 1);
+  playSell();
+  updateUI();
+};
+
+window.buyShopItem = function(id){
+  const item = SHOP_ITEMS.find(s => s.id === id);
+  if(!item || purchasedShopItems.includes(id) || balance < item.price) return;
+  
+  balance -= item.price;
+  purchasedShopItems.push(id);
+
+  if(item.type === 'balance'){
+    balance += item.val;
+  } else if(item.type === 'item'){
+    inventory.push({...item.item});
+  }
+  
+  playBuy();
+  updateUI();
+};
+
+function finalizeSpin(winningItems){
+  if(!spinning) return;
+  spinning = false;
+  if(activeTimeout) clearTimeout(activeTimeout);
+  if(tickInterval) clearInterval(tickInterval);
+
+  document.getElementById('openBtn').disabled = false;
+  document.getElementById('skipBtn').disabled = true;
+
+  let maxTier = winningItems[0].tier;
+  winningItems.forEach(winningItem => {
+    inventory.push(winningItem);
+    stats.opened++;
+    if(winningItem.value > stats.bestValue) stats.bestValue = winningItem.value;
+    if(winningItem.tier === 'prime' || winningItem.tier === 'restricted') maxTier = winningItem.tier;
+  });
+
+  playWin(maxTier);
+
+  // Barcha tushgan narsalarni oynada ko'rsatish
+  const overlay = document.getElementById('winOverlay');
+  const itemsGrid = document.getElementById('winItemsGrid');
+  
+  itemsGrid.innerHTML = winningItems.map(item => `
+    <div class="win-mini-item" style="--slot-color:${TIER_COLOR[item.tier]}">
+      <div>${buildIcon(item.glyph, item.tier, 40)}</div>
+      <div class="nm" title="${item.name}">${item.name}</div>
+      <div class="pv">${money(item.value)} PTS</div>
+    </div>
+  `).join('');
+
+  let totalWinValue = winningItems.reduce((s,i)=>s+i.value,0);
+  document.getElementById('winPvTotal').innerText = `Jami qiymat: ${money(totalWinValue)} PTS`;
+  overlay.classList.add('active');
+
+  updateUI();
+}
+
+function initReel(winningItem, winningItems){
+  currentWinningItems = winningItems;
+  const track = document.getElementById('track');
+  const count = 40;
+  let html = '';
+  let winningIdx = 32;
+
+  for(let i=0; i<count; i++){
+    let it = (i === winningIdx) ? winningItem : weightedPick();
+    html += `<div class="slot" style="--slot-color:${TIER_COLOR[it.tier]}">
+      <div class="icn">${buildIcon(it.glyph, it.tier, 48)}</div>
+      <div class="nm">${it.name}</div>
+      <div class="pv">${money(it.value)} PTS</div>
+    </div>`;
+  }
+  track.innerHTML = html;
+  track.style.transition = 'none';
+  track.style.transform = 'translateX(0px)';
+
+  void track.offsetWidth;
+
+  const duration = 4200;
+  track.style.transition = `transform ${duration}ms cubic-bezier(.1,.7,.15,1)`;
+  
+  const containerWidth = document.getElementById('reelWrap').offsetWidth;
+  const targetOffset = (winningIdx * (SLOT_W + 12)) - (containerWidth / 2) + (SLOT_W / 2) + (Math.random() * 20 - 10);
+  
+  track.style.transform = `translateX(-${targetOffset}px)`;
+
+  if(tickInterval) clearInterval(tickInterval);
+  tickInterval = setInterval(() => {
+    playTick();
+  }, 120);
+
+  activeTimeout = setTimeout(() => {
+    finalizeSpin(winningItems);
+  }, duration);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const savedName = localStorage.getItem('armory_player_name');
+  const loginScreen = document.getElementById('login-screen');
+  const modalPlayerName = document.getElementById('modalPlayerName');
+  const playerNameInput = document.getElementById('playerName');
+
+  if(savedName){
+    playerName = savedName;
+    modalPlayerName.value = savedName;
+    playerNameInput.value = savedName;
+    loginScreen.style.display = 'none';
+  }
+
+  document.getElementById('modalStartBtn').addEventListener('click', () => {
+    const name = modalPlayerName.value.trim();
+    if(name === "") { alert("Iltimos, ismingizni kiriting!"); return; }
+    playerName = name;
+    localStorage.setItem('armory_player_name', name);
+    playerNameInput.value = name;
+    loginScreen.style.display = 'none';
+    updateUI();
+  });
+
+  playerNameInput.addEventListener('input', (e) => {
+    playerName = e.target.value.trim() || "Geymer";
+    localStorage.setItem('armory_player_name', playerName);
+    updateUI();
+  });
+
+  document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      e.target.classList.add('active');
+      if(e.target.id === 'tabSimBtn') document.getElementById('simSection').classList.add('active');
+      if(e.target.id === 'tabShopBtn') document.getElementById('shopSection').classList.add('active');
+      if(e.target.id === 'tabRankBtn') {
+        document.getElementById('rankSection').classList.add('active');
+        renderLeaderboard();
+      }
+    });
+  });
+
+  document.querySelectorAll('.crate-tab').forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      if(spinning) return;
+      document.querySelectorAll('.crate-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentCrateIdx = idx;
+      document.getElementById('crateTitle').innerText = `Ombor #0${idx+1} — ${CRATES[idx].name}`;
+      updateUI();
+      
+      const track = document.getElementById('track');
+      let html = '';
+      for(let i=0; i<10; i++){
+        let it = CRATES[currentCrateIdx].items[0];
+        html += `<div class="slot" style="--slot-color:${TIER_COLOR[it.tier]}">
+          <div class="icn">${buildIcon(it.glyph, it.tier, 48)}</div>
+          <div class="nm">${it.name}</div>
+          <div class="pv">${money(it.value)} PTS</div>
+        </div>`;
+      }
+      track.innerHTML = html;
+    });
+  });
+
+  document.querySelectorAll('.multi-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if(spinning) return;
+      document.querySelectorAll('.multi-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      multi = parseInt(e.target.getAttribute('data-n'));
+      updateUI();
+    });
+  });
+
+  document.getElementById('openBtn').addEventListener('click', () => {
+    if(spinning) return;
+    const cost = CRATES[currentCrateIdx].cost * multi;
+    if(balance < cost){
+      alert("Balansingiz yetarli emas!");
+      return;
+    }
+    balance -= cost;
+    stats.spent += cost;
+    spinning = true;
+    document.getElementById('openBtn').disabled = true;
+    document.getElementById('skipBtn').disabled = false;
+    playOpen();
+
+    const winningItems = [];
+    for(let i = 0; i < multi; i++){
+      winningItems.push(weightedPick());
+    }
+
+    initReel(winningItems[winningItems.length - 1], winningItems);
+    updateUI();
+  });
+
+  document.getElementById('skipBtn').addEventListener('click', () => {
+    if(!spinning) return;
+    const track = document.getElementById('track');
+    track.style.transition = 'none';
+    finalizeSpin(currentWinningItems);
+  });
+
+  document.getElementById('winClose').addEventListener('click', () => {
+    document.getElementById('winOverlay').classList.remove('active');
+  });
+
+  document.getElementById('sellAllBtn').addEventListener('click', () => {
+    if(inventory.length === 0) return;
+    let totalVal = inventory.reduce((s, i) => s + i.value, 0);
+    balance += totalVal;
+    inventory = [];
+    playSell();
+    updateUI();
+  });
+
+  document.getElementById('clearInv').addEventListener('click', () => {
+    if(confirm("Haqiqatan ham inventarni tozalamoqchimisiz? (Buyumlar kuyadi)")){
+      inventory = [];
+      updateUI();
+    }
+  });
+
+  document.getElementById('resetBalanceLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    balance = 5000;
+    updateUI();
+  });
+
+  const track = document.getElementById('track');
+  let html = '';
+  for(let i=0; i<10; i++){
+    let it = CRATES[0].items[0];
+    html += `<div class="slot" style="--slot-color:${TIER_COLOR[it.tier]}">
+      <div class="icn">${buildIcon(it.glyph, it.tier, 48)}</div>
+      <div class="nm">${it.name}</div>
+      <div class="pv">${money(it.value)} PTS</div>
+    </div>`;
+  }
+  track.innerHTML = html;
+  updateUI();
+});
+</script>
+</body>
+</html>
